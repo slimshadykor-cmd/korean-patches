@@ -1,0 +1,19 @@
+name: Attach verified Bullet Witch BLACK v3.0 ZIP
+on:
+  push:
+    branches: [bw-black-asset-v30-once]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download and verify installer
+        run: |
+          curl -fsSL --retry 3 -o Bullet_Witch_BLACK_v3.0_ISO_Delta.zip https://raw.githubusercontent.com/slimshadykor-cmd/korean-patches/bw-black-download-v3.0/Bullet_Witch_BLACK_v3.0_ISO_Delta.zip
+          echo 'b7ad4bc3c4facae930cf84824e1c78c06b6458404e019f71adbc68b7ff7570d6  Bullet_Witch_BLACK_v3.0_ISO_Delta.zip' | sha256sum -c -
+      - name: Attach ZIP without replacing any asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload bw-black-v3.0 Bullet_Witch_BLACK_v3.0_ISO_Delta.zip -R slimshadykor-cmd/korean-patches
