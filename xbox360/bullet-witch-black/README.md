@@ -2,7 +2,9 @@
 
 **Xbox 360 일본·아시아판 · Windows용 Xenia**
 
-설치 파일 배포 전 안내입니다. 일본·아시아판 원본과 별도 DLC가 필요합니다.
+[v3.0 설치 ZIP 다운로드](https://raw.githubusercontent.com/slimshadykor-cmd/korean-patches/bw-black-download-v3.0/Bullet_Witch_BLACK_v3.0_ISO_Delta.zip) · [설치 안내 및 SHA-256](https://github.com/slimshadykor-cmd/korean-patches/releases/tag/bw-black-v3.0)
+
+ 일본·아시아판 원본과 별도 DLC가 필요합니다.
 
 ## BLACK에서 달라지는 점
 
