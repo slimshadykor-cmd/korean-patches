@@ -1,148 +1,32 @@
-name: NGB Korean text update
+name: NGB release notes
 on:
   push:
     branches: [publish/ngb-text-20261230]
     paths: [.github/workflows/ngb-text-20261230.yml]
 permissions:
   contents: write
-concurrency: ngb-v2.0-publication
 jobs:
-  publish:
+  notes:
     if: github.repository == 'slimshadykor-cmd/korean-patches'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
     steps:
-      - name: Verify original packages and replace matching assets
+      - name: Match notes to the two verified release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -eu
-          cat > delta.txt <<'END_FILE'
-          eNrtWttSIkkQ/ZUJXp2Qul82Yh6ai3JRB1yVwY0No6/YoIKANs7E/vtW6166JCXdt9kIYx5U5pCddSrz5KmC337U4utlfH0V397th9mq9sun32qaasWyLGUxzUyUmUQmKRFEiVAawWUcWmvTLAqF5LEyYZjo0GYmy8JYpZxTVvv86UdtdVUGJnR/tX4qo/6ozbNsla7d74opIj9/qiXhOnR/1o6n8ZfaH+WbPIipQLLhFwBCSTXKWReC8ApkvB2FCiUl253MM0buzuYZo3enU2IU2crnd/fKX2wxiC1jJa286STYpsJBOMKWg6hqenAUg7BFpbVydzLPGI2wRRUhZHc6zxi2iy0OsGUo43Z3gg4i6O78SojYnV4JUQhbnGiUrRKDscWJQdkqMTvZEj8/W9ZolC1rLMqWtQxly1qxiy16dQMql2EWUy7DGaZchgtMuQzXmHJZJQimXA7DMeVyGIkpl8OYncoF82UMtqUlxGLaZbANLSEC1S7JKapdkmN8lRiFaZfD7OSLg3z9ZP2oFN6PSuH9qDTej0rv7Efxf+DLSIvyZRTF1V4JXO2VAvm6vSIqXD7cQt0ocCchcCchcCch3uEkXMei3egwaDc6DNqNDmPeYIuTsr4gtpyNwbT+lUOB2HIQTOsdBNd6qRWq9VJbVOuloajWO5uPzEbQqDLfycDD0TMy8HD0OIWHo3d+AAlzUQRGmMNg1qvEWIwwQzhDhuMbzp5a1Nkzijp7JlBnzzD1oooRjvWjw0jU2TPv5AY7e0YJMh3Zx3j8b+ORfczH98zHfzVM/A80zBhcwyzFNcwbo29omFWIhomfX8OIwDWMCFzDiMA1jEhMw8SHhv03DRMfGvY+j6/sG65VM+q1AKAZJUTtzq+EmN2K4SDeYQJiS0qiMBNWYjATVmIwE+Ywmr3BltZveXwlNXYT7SDYTbSSBruJdhCO3+doht/naInf52iN3+cYQL1e2nGx/OejABtnJktJkmQyslFktLAp1Yxllhsls0Rn1P1fyt2RQXGhZaZjZSinNs0UTQx//iggmy6uVmuq9l3krfGhvHuuoACEX3n935hAEK//e2AUry86zTg2RzEEs2g+XuE3HhsDc7BaXpDLIA2O77bhSqIRvRZoTuaD684EgHl7BhNhqiXkosTrYhFsw7xhPyqiogXlpb2z60EW9E1g4tZTvDGdaeF+Dnr18rU58FZW7RoTLIsmlK/Gt1972x/UHd3dIQDzFOt0CeytltXldFptCFKNcrZ5ap+BOXm61gnGEERjJak9e9d8DC4MZHy0t1mBgh7mXVU0J/WiVQ8GvcLcteqt4mY4v7tJWoV7Qn/74tRzXm4vxTbEO96ChPg32h3whtbb6iEMqS7jIFrFURbE63pDmKBewFG9y6h1MQZW6F2dgDVmPI0/kzPogpmgK/SuqRuzMQSRGAnWO164PTskMMx4KhQcmnbQWothq9Mb8WEw3iAmu5GvIJNd3aQu1LLWu/3uFQMnBH2+DfP0Fiwa633yeuFUCNQI631oWlYCKFbW09k+DPEG47OeAZtktWehwPOK7xuyN1TQGvEeFbReh7u9hCAWycnVTbUiNuPhxTaEVhm/CYdAFKrRB3lHvsbMDvqbAoB5Q/kAjOQVSW9zPjC9cwiGOQBLvKHspkSQHj0W8EM9ew6vUFXzaroVHpxefBttvrZNcLzchnuD+bKYFpDKWP847yIGp9ej22Gr3WrchzwowtVar1rQqLDU27j25luxmPxjcNPVar3cdz9euStGvRNXfrTlKRyiyuzUtrcRnnHNV/Mg2JYjd1bx4jyOBt8F5Q4avOQ4XWTzu/X+bbh4laNzk6rKytTsDcjQXxoD1iaYdyQA1iaYt3pgbQ5h8LUprnav7SXJqxsgS2oZ250l9RUXyJJa72PLN7Jkkst3ZMnANIUgGJmCYmQK+h4y/W/bvErT/fvsJcaFV/fNk7uDRhJ8tV8fH1aXZ/lypFr5rN5Jx2arIn0/eNM/mrW/Nw8PTmN2Erb0w+JrYhqdPX1vtquitOzVx/a2BUe4g6PxGedP3XpXU1fAJ4lYzrvd9U0+KyY5Gx0/jqeLnK4emnP2mJPhJA+f+ndiujp6I7A3NfzAd+1u82KW9/f6T/MywBwK4HuDRLDN39n0RkPwDawqYEuRZ93uojs9Yb15U4Bv8EwAtPZpfz6Znt92dVP0p8d7/ctm8+hJsMvJ6BgIqIiXwd91MRmFf63zvnc9z023yzs5a0+m8eFJ7AImIqf5SdHP5X1v/NQ82Yh8Lw+Dh5d6ev0QQ1l1xxbi+/Vzpt+CyfMKAmg33HG22ht2XB9Mv8Uv+uS1uvBs5uxspM6a1w+rh+5C3nSn6cbwDR/MFvMtw0GNV+RF2J2y+cXpydmpuMjZr6fdYshn54f3h+d4qTaKj1L9KFWgVGs2plaFWWgTrUkWhZZYrpk0MiKcWR6XX7ejJgqlLL/QqYWzZhmLSJikMXW/mpqLYUSaUsYl04xHNKHKUJmlsTVSKKIpY1mScZEJY0OaRRlNVRRFYZrERGln4nQZQyYstCwOUx0LlbgDB3dPjGkouYiSKIoVS5QhEbdh+XKm3HOYVYnS5YePmWK13/8EBivAtA==
-          END_FILE
-          cat > undo.txt <<'END_FILE'
-          [{"offset": 3412, "data": "DPqBv3Z7UQ/9yPDIWbN/H2tSpFY="}, {"offset": 3748, "data": "ED89qsnfdHlRcSI7BkxOvK7aYiI="}, {"offset": 4286652, "data": "JQ=="}, {"offset": 4575835, "data": "jHOOfYqbi8CK6CCLZYpMIItljL2I6YtbLgqNr4tEIImsip+I7C4AAA=="}, {"offset": 4575884, "data": "jHOOfYqbi8CJxCAlZIivisqI7C4KjXc="}, {"offset": 4575908, "data": "sSCLZYpMICVkiK8="}, {"offset": 4575920, "data": "nyCKSIzdiaAuAAA="}, {"offset": 4575936, "data": "jHOOfYqbi8CK6CCLZYyqII1JiOwuCozPimQgi8uNmYFjAAA="}, {"offset": 4576020, "data": "IIxzjn2Km4vAgWaKyojsLgqJhoi8II3Hi2EgjcGNcCCLd4i1iNwKi5qJYyCNx4i+iaAu"}, {"offset": 4578125, "data": "d42njOEgi2WNcCCMcw=="}, {"offset": 4578139, "data": "fYqbi8A="}]
-          END_FILE
-          cat > build.py <<'END_FILE'
-          import json,zipfile,zlib,hashlib,base64,sys
-          from pathlib import Path
-          sha=lambda b:hashlib.sha256(b).hexdigest()
-          archives,d20,d21,h20,h21,font=json.loads(zlib.decompress(base64.b64decode(Path('delta.txt').read_bytes())))
-          def edit(b,changes):
-           b=bytearray(b)
-           for c in changes:
-            i=c['offset'];x=base64.b64decode(c['data']);b[i:i+len(x)]=x
-           return bytes(b)
-          def build(v):
-           name='NGB_Korean_Patch_v2.'+str(v);prefix=name+'/';out=Path('dist',name+'.zip')
-           z=zipfile.ZipFile(Path('orig',out.name))
-           read=lambda k:z.read(prefix+k)
-           k='ngb_native11/assets/build_plan.json';plan=json.loads(read(k));updated={}
-           for a in plan['archives']:
-            arc=a['path']
-            if arc not in archives:continue
-            a['output_sha256'],changes=archives[arc]
-            for m in a['members']:
-             if m['name'] not in changes:continue
-             key='ngb_native11/assets/members/'+arc+'/'+m['name']
-             data=read(key);assert sha(data)==m['output_sha256']
-             updated[key]=edit(data,changes[m['name']]);m['output_sha256']=sha(updated[key])
-           x=plan['xbe'];rep=plan['boot_repairs']
-           if not v:
-            for r in rep:r['changes'].extend(d20)
-            rep.append(dict(previous_xbe_sha256=x['output_sha256'],changes=d20,reason='v2.0 text update'))
-            x['changes'].extend(d20);x['output_sha256']=h20
-           else:
-            u=plan['universal'];u['changes'].extend(d21);u['output_sha256']=h21
-            rep.append(dict(previous_xbe_sha256=h21,changes=[],reason='v2.1 text update'))
-            # Already updated input is checked before conversion.
-            key='ngb_native11/patch_iso.py';code=read(key)
-            old=b"    if digest==spec['output_sha256']:canonical=old"
-            assert code.count(old)==1
-            updated[key]=code.replace(old,b"    if digest==plan['universal']['output_sha256']:\n        validate_xbe(old)\n        return old\n"+old)
-            rep.pop()
-            rep.append(dict(previous_xbe_sha256=h20,changes=json.loads(Path('undo.txt').read_bytes()),reason='v2.0 text update'))
-           plan['cache_generation'].update(stamp=['0x4b200026','0x4b210107'][v],asset_set_sha256=font,method='Korean font refresh')
-           plan.update(revision='v2.'+str(v),runtime_verified=False,validation_scope='2026-12-30 text update, static checks only')
-           updated[k]=json.dumps(plan,ensure_ascii=False,separators=(',',':')).encode()
-           for f in ['README_KO.txt','CHANGELOG_KO.txt']:
-            msg=f"""닌자가이덴 블랙 한글패치 v2.{v} · 2026-12-30
-          사제의 일기에서 생일을 원작 순서로 표기했습니다. 금고 조작과 판정은 그대로입니다.
-          황금풍뎅이와 대검 다빌라로 표기를 통일하고 글꼴에 ‘뎅’, ‘빌’을 추가했습니다.
-          기존 패치 사용자는 다시 적용한 뒤 새로 만든 게임 파일로 실행해 주세요.
-          이번 수정은 파일 검증을 진행했습니다. 아래 실행 기록과 VALIDATION.json은 이전 배포본 기준입니다.
-
-          """
-            updated[f]=(msg+read(f).decode('utf-8-sig')).encode('utf-8-sig')
-           hashes=json.loads(read('FILE_HASHES.json'))
-           assert set(z.namelist())=={prefix+i for i in [*hashes,'FILE_HASHES.json']}
-           with zipfile.ZipFile(out,'w') as dest:
-            def add(n,b):
-             i=zipfile.ZipInfo(prefix+n,(2026,12,30,0,0,0));i.external_attr=0o100644<<16
-             dest.writestr(i,b,compress_type=8,compresslevel=6)
-            for n,val in hashes.items():
-             b=read(n);assert sha(b)==(val['sha256'] if v else val),n
-             if n in updated:b=updated[n]
-             hashes[n]=dict(size=len(b),sha256=sha(b)) if v else sha(b)
-             add(n,b)
-            add('FILE_HASHES.json',json.dumps(hashes,indent=2,ensure_ascii=False).encode())
-           with zipfile.ZipFile(out) as verify:
-            assert verify.testzip() is None
-            for n,val in hashes.items():assert sha(verify.read(prefix+n))==(val['sha256'] if v else val)
-           digest=sha(out.read_bytes());print(out,out.stat().st_size,digest,flush=True)
-           Path('dist',['SHA256SUMS.txt','SHA256SUMS-v2.1.txt'][v]).write_text(digest+'  '+out.name+'\n')
-          if __name__=='__main__':build(int(sys.argv[1]))
-          END_FILE
-          cat > publish.py <<'END_FILE'
-          import subprocess,json,os,hashlib,sys
-          from pathlib import Path
-          repo='slimshadykor-cmd/korean-patches'
-          root='repos/'+repo+'/releases/'
-          def api(path,*args):
-           b=subprocess.check_output(['gh','api',root+path,*args])
-           return json.loads(b) if b else None
-          def release():
-           r=api('tags/ngb-v2.0')
-           assert r['id']==423298286 and not r['immutable']
-           return r
-          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-          def download(url,p):
-           subprocess.run(['curl','--retry','3','-fsSL',url,'-o',str(p)],check=True)
-          expected={'NGB_Korean_Patch_v2.0.zip': ['192bb7941aee3d5a0fc18a2aace770e5080d20ffdeb2c31de99d7d5530f89235', '9e10de2ec002867771abac9d839ceac8380942441b97afb61b73f289d4dfc8a2'], 'NGB_Korean_Patch_v2.1.zip': ['6aaa28e6f28f288ca22480c7e009966c32331ea4f522f13637ac0a083b6f17c9', '44f71a921e7280e613e7e8b7a7bebba8e82343d4803de188ca9f446b59aafba8'], 'SHA256SUMS-v2.1.txt': ['eae2378c569571d44a4d711834ee16e318075d1bf042111b18fb92c300d1b057', '56ea44f358c3312e849c5935a36eddc2334e171ee70665e07270f1f530c15b17'], 'SHA256SUMS.txt': ['5883960d285fe734e795aa3dc0d12bf0fb2eccf65356fc19ce4156d947b7d2fc', '1bd9bcc94128a7f7a4ca0a487d3b9937a005bc526086c4b40510a1b42150714b']}
-          r=release()
-          for d in ['orig','dist','test']:Path(d).mkdir()
-          def current(r):return {x['name']:x for x in r['assets']}
-          prev=current(r)
-          for n,(before,after) in expected.items():
-           a=prev[n];assert a['digest']=='sha256:'+before
-           p=Path('orig',n);download(a['browser_download_url'],p);assert sha(p)==before
-          for v in '01':subprocess.run([sys.executable,'build.py',v],check=True)
-          for n,(before,after) in expected.items():assert sha(Path('dist',n))==after,n
-          print('Build verified',flush=True)
-          def change(id,name):return api('assets/'+str(id),'-X','PATCH','-f','name='+name)
-          def remove(id):api('assets/'+str(id),'-X','DELETE')
-          suffix='.'+os.environ['GITHUB_RUN_ID']
-          staged={};backup={};live=[]
-          try:
-           for n,(_,digest) in expected.items():
-            p=Path('dist',n);tmp=n+suffix
-            result=json.loads(subprocess.check_output(['gh','api',r['upload_url'].split('{')[0]+'?name='+tmp,'--input',str(p),'-H','Content-Type: '+('application/zip' if n.endswith('.zip') else 'text/plain')]))
-            staged[n]=result['id']
-            assert result['digest']=='sha256:'+digest and result['size']==p.stat().st_size
-           snap=current(release())
-           for n in expected:assert snap[n]['id']==prev[n]['id']
-           for n in expected:
-            change(prev[n]['id'],n+suffix+'.old');backup[n]=prev[n]['id']
-            a=change(staged[n],n);live.append(n);assert a['browser_download_url']==prev[n]['browser_download_url']
-           for n,(_,digest) in expected.items():
-            p=Path('test',n);download(prev[n]['browser_download_url']+'?check='+suffix,p)
-            assert sha(p)==digest
-          except Exception:
-           for n in live:change(staged[n],n+suffix)
-           for n,i in backup.items():change(i,n)
-           for i in staged.values():remove(i)
-           raise
-          for i in backup.values():remove(i)
-          print('Release assets updated',flush=True)
-          END_FILE
-          /usr/bin/python3 publish.py
+          python3 - <<'PY'
+          import json,subprocess
+          endpoint='repos/slimshadykor-cmd/korean-patches/releases/423298286'
+          r=json.loads(subprocess.check_output(['gh','api',endpoint]))
+          assert r['tag_name']=='ngb-v2.0'
+          body=r['body']
+          changes=[["**한글화·제작: 슬림쉐이디 · 2026-11-04 공용 패처 · 제목 버전 위치 보완**","**한글화·제작 슬림쉐이디 · 2026-12-30 · v2.1 및 v2.0 공통 교정**"],["기존 배포 페이지 주소와 v2.0 파일을 유지합니다.","두 버전 모두 기존 파일명과 다운로드 주소를 유지했습니다. 이전 파일을 받으셨다면 다시 내려받아 적용해 주세요.\n\n- 사제의 일기에서 생일 표기 순서를 원작에 맞췄습니다. 금고 다이얼 방향과 판정은 그대로입니다.\n- 아이템명과 대사, 이어받기 안내의 표기를 황금풍뎅이로 통일했습니다. 대도 다비라히로는 대검 다빌라로로 고치고 글꼴에 ‘뎅’과 ‘빌’을 추가했습니다.\n- 실행 파일과 변경한 두 AFS 자료를 순정과 기존 한글판에서 재구성해 대조했습니다. 이번 교정본은 게임에서 직접 실행하지 않았습니다. 아래 플레이 기록은 이전 배포본 기준입니다."],["기존 정상 배포본 보존, 2026-10-26판","2026-10-26판 기반, 기존 v2.0 기능 유지"],["70,822,467","71,319,955"],["63,167,958","63,111,850"],["6aaa28e6f28f288ca22480c7e009966c32331ea4f522f13637ac0a083b6f17c9","44f71a921e7280e613e7e8b7a7bebba8e82343d4803de188ca9f446b59aafba8"],["192bb7941aee3d5a0fc18a2aace770e5080d20ffdeb2c31de99d7d5530f89235","9e10de2ec002867771abac9d839ceac8380942441b97afb61b73f289d4dfc8a2"]]
+          for a,b in changes:
+              assert a in body
+              body=body.replace(a,b)
+          for asset in r['assets']:
+              if asset['name'].endswith('.zip'):
+                  assert asset['digest'][7:] in body and format(asset['size'],',') in body
+          res=json.loads(subprocess.check_output(['gh','api',endpoint,'-X','PATCH','--input','-'],input=json.dumps(dict(body=body)).encode()))
+          assert res['body'].replace('\r\n','\n').strip()==body.replace('\r\n','\n').strip()
+          PY
