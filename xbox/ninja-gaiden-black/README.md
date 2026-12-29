@@ -1,13 +1,17 @@
 # 닌자가이덴 블랙 한글패치 v2.1 / v2.0
 
-**한글화·제작: 슬림쉐이디 · 2026-11-04 공용 패처 · 제목 버전 위치 보완**
+**한글화·제작 슬림쉐이디 · 2026-12-30 · v2.1 및 v2.0 공통 교정**
 
-기존 배포 페이지 주소와 v2.0 파일을 유지합니다.
+두 버전 모두 기존 파일명과 다운로드 주소를 유지했습니다. 이전 파일을 받으셨다면 다시 내려받아 적용해 주세요.
+
+- 사제의 일기에서 생일 표기 순서를 원작에 맞췄습니다. 금고 다이얼 방향과 판정은 그대로입니다.
+- 아이템명과 대사, 이어받기 안내의 표기를 황금풍뎅이로 통일했습니다. 대도 다비라히로는 대검 다빌라로로 고치고 글꼴에 ‘뎅’과 ‘빌’을 추가했습니다.
+- 실행 파일과 변경한 두 AFS 자료를 순정과 기존 한글판에서 재구성해 대조했습니다. 이번 교정본은 게임에서 직접 실행하지 않았습니다. 아래 플레이 기록은 이전 배포본 기준입니다.
 
 | 버전 | 다운로드 | 내용 |
 | --- | --- | --- |
 | v2.1 | [NGB_Korean_Patch_v2.1.zip](https://github.com/slimshadykor-cmd/korean-patches/releases/download/ngb-v2.0/NGB_Korean_Patch_v2.1.zip) | 기기 선택 없는 공용 패처, 저장 위치 선택, 제목 버전 위치 보완 |
-| v2.0 | [NGB_Korean_Patch_v2.0.zip](https://github.com/slimshadykor-cmd/korean-patches/releases/download/ngb-v2.0/NGB_Korean_Patch_v2.0.zip) | 기존 정상 배포본 보존, 2026-10-26판 |
+| v2.0 | [NGB_Korean_Patch_v2.0.zip](https://github.com/slimshadykor-cmd/korean-patches/releases/download/ngb-v2.0/NGB_Korean_Patch_v2.0.zip) | 2026-10-26판 기반, 기존 v2.0 기능 유지 |
 
 ## v2.1 수정 내용
 
@@ -44,8 +48,8 @@ Japan/Korea (En,Ja)판과 기존 패처가 지원하던 한글판을 지원합�
 
 | 파일 | 크기 | SHA-256 |
 | --- | ---: | --- |
-| NGB_Korean_Patch_v2.1.zip | 70,822,467바이트 | `6aaa28e6f28f288ca22480c7e009966c32331ea4f522f13637ac0a083b6f17c9` |
-| NGB_Korean_Patch_v2.0.zip | 63,167,958바이트 | `192bb7941aee3d5a0fc18a2aace770e5080d20ffdeb2c31de99d7d5530f89235` |
+| NGB_Korean_Patch_v2.1.zip | 71,319,955바이트 | `44f71a921e7280e613e7e8b7a7bebba8e82343d4803de188ca9f446b59aafba8` |
+| NGB_Korean_Patch_v2.0.zip | 63,111,850바이트 | `9e10de2ec002867771abac9d839ceac8380942441b97afb61b73f289d4dfc8a2` |
 
 ---
 
@@ -110,9 +114,9 @@ Japan/Korea (En,Ja)판과 기존 패처가 지원하던 한글판을 지원합�
 - MD5: `9e09ba06bab10c53b8460f4c43b98b18`
 - SHA-1: `8581d5d0e2f90dcbcb63bd94bcb958a764f6d3a5`
 
-배포 ZIP: **63,167,958바이트**
+배포 ZIP: **63,111,850바이트**
 
-SHA-256: `192bb7941aee3d5a0fc18a2aace770e5080d20ffdeb2c31de99d7d5530f89235`
+SHA-256: `9e10de2ec002867771abac9d839ceac8380942441b97afb61b73f289d4dfc8a2`
 
 ## 날짜별 누적 변경 요약
 
