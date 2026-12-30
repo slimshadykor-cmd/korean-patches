@@ -1,22 +1,31 @@
-name: Verify and replace NGB 2.0 and 2.1
+name: Update NGB release description
 on:
   push:
     branches: [publish/ngb-text-20261230]
     paths: [.github/workflows/ngb-text-20261230.yml]
 permissions:
   contents: write
-concurrency: ngb-v2.0-publication
 jobs:
-  publish:
+  notes:
     if: github.repository == 'slimshadykor-cmd/korean-patches'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - name: Verify both packages before replacing existing files
-        working-directory: .release-upload/ngb-quotes
+      - name: Remove the internal test note from the release description
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 publish.py
+        run: |
+          python3 - <<'PY'
+          import json,subprocess
+          endpoint='repos/slimshadykor-cmd/korean-patches/releases/423298286'
+          def get():return json.loads(subprocess.check_output(['gh','api',endpoint]))
+          r=get()
+          assert r['tag_name']=='ngb-v2.0'
+          lines=r['body'].splitlines(keepends=True)
+          skip=[l for l in lines if l.startswith('- 두 버전 모두 PC의 xemu에서 실행해 7장 일기의 ') and '첫 교환 대사' in l]
+          assert len(skip)==1
+          body=''.join(l for l in lines if l not in skip)
+          subprocess.check_output(['gh','api',endpoint,'-X','PATCH','--input','-'],input=json.dumps({'body':body}).encode())
+          a=get()
+          assert a['body'].replace('\r','').strip()==body.replace('\r','').strip()
+          assert [(t['id'],t['digest']) for t in a['assets']]==[(t['id'],t['digest']) for t in r['assets']]
+          PY
