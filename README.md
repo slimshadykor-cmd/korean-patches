@@ -19,6 +19,7 @@
 | 게임 | 안내 |
 | --- | --- |
 | 닌자가이덴 블랙 | [설치 안내·다운로드](xbox/ninja-gaiden-black/README.md) |
+| 레드닌자 v1.5 | [설치 안내·다운로드](xbox/red-ninja/README.md) |
 
 ## Xbox 360
 
