@@ -1,0 +1,95 @@
+name: Publish Red Ninja Korean patch v1.5
+on:
+  push:
+    branches: ['publish/red-ninja-v1.5']
+    paths: ['.github/workflows/publish-red-ninja-v1.5.yml']
+permissions:
+  contents: write
+concurrency:
+  group: red-ninja-v1-5-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'slimshadykor-cmd/korean-patches'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: xbox/red-ninja
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: xbox/red-ninja
+      - name: Restore and verify this release without adding the ZIP to Git history
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: slimshadykor-cmd/korean-patches
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, hashlib, json, pathlib, re, subprocess, time, zipfile
+          here = pathlib.Path.cwd()
+          parts = (here/'parts.txt').read_text(encoding='ascii').splitlines()
+          if len(parts) != 39 or any(not re.fullmatch(r'[0-9a-f]{40}', oid) for oid in parts):
+              raise ValueError("unexpected manifest")
+          with (here/'RedNinja.zip').open('xb') as out:
+              for i, oid in enumerate(parts):
+                  for attempt in range(4):
+                      try:
+                          response = subprocess.check_output(['gh', 'api', 'repos/slimshadykor-cmd/korean-patches/git/blobs/' + oid])
+                          entry = json.loads(response)
+                          block = base64.b64decode(''.join(entry['content'].split()), validate=True)
+                          break
+                      except (ValueError, KeyError, subprocess.CalledProcessError):
+                          if attempt == 3:
+                              raise
+                          time.sleep(2**attempt)
+                  if len(block) != min(10500000,408081956-i*10500000):
+                      raise ValueError("wrong length for part " + str(i))
+                  if hashlib.sha1(b'blob ' + str(len(block)).encode() + b'\0' + block).hexdigest() != oid:
+                      raise ValueError("incorrect part " + str(i))
+                  out.write(block)
+                  if (i+1)%5==0 or i==len(parts)-1:
+                      print("Verified parts:", i+1, flush=True)
+          def digest(f):
+              d = hashlib.sha256()
+              for chunk in iter(lambda:f.read(1048576),b''):
+                  d.update(chunk)
+              return d.hexdigest()
+          p = here/'RedNinja.zip'
+          with p.open('rb') as f:
+              if p.stat().st_size != 408081956 or digest(f) != '16f8e0a86efa503f0cfccf1eee27ca126788b5c04d0c42aeb829109b982e46b2':
+                  raise ValueError("ZIP mismatch")
+          expected = {'레드닌자 한글패치.exe': 'e7040f5a7c0003bc72f99ef851152efe7edad1b144e849997aada9d668b68f2a', '사용법.txt': 'f1a813c74f8e6e3b84daab81a593a8cc65ecbcc691d6bb70598af28fc1bdec96'}
+          with zipfile.ZipFile(p) as z:
+              if z.namelist() != list(expected):
+                  raise ValueError("ZIP members")
+              for name, sha in expected.items():
+                  with z.open(name) as f:
+                      if digest(f) != sha:
+                          raise ValueError("package contents")
+          print('Verified ZIP, Windows patcher and instructions')
+          PY
+          sha256sum --check SHA256SUMS.txt
+      - name: Upload to draft, compare both assets and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: slimshadykor-cmd/korean-patches
+        run: |
+          set -euo pipefail
+          tag=red-ninja-v1.5
+          gh release create "$tag" 'RedNinja.zip#레드닌자 한글패치.zip' SHA256SUMS.txt --title '레드닌자 한글패치 v1.5' --notes-file RELEASE.md --target "$GITHUB_SHA" --draft
+          gh release download "$tag" --dir "$RUNNER_TEMP/verify" --pattern 'RedNinja.zip' --pattern 'SHA256SUMS.txt'
+          cmp RedNinja.zip "$RUNNER_TEMP/verify/RedNinja.zip"
+          cmp SHA256SUMS.txt "$RUNNER_TEMP/verify/SHA256SUMS.txt"
+          gh release edit "$tag" --draft=false
+      - name: Verify both public downloads without authentication
+        run: |
+          set -euo pipefail
+          for file in RedNinja.zip SHA256SUMS.txt; do
+            curl --proto '=https' --proto-redir '=https' --retry 5 --retry-delay 4 --retry-all-errors --fail --silent --show-error --location "https://github.com/slimshadykor-cmd/korean-patches/releases/download/red-ninja-v1.5/$file" -o "$RUNNER_TEMP/public-$file"
+            cmp "$file" "$RUNNER_TEMP/public-$file"
+            sha256sum "$RUNNER_TEMP/public-$file"
+          done
