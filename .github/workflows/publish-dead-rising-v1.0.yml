@@ -1,0 +1,48 @@
+name: Publish Dead Rising Korean patch 1.0
+on:
+  push:
+    branches: ['publish/dead-rising-v1.0']
+    paths: ['.github/workflows/publish-dead-rising-v1.0.yml']
+permissions:
+  contents: write
+concurrency:
+  group: dead-rising-v1-0-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'slimshadykor-cmd/korean-patches'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: xbox360/dead-rising
+      - name: Check the exact distribution package
+        working-directory: xbox360/dead-rising
+        run: |
+          set -euo pipefail
+          test "$(stat -c %s DeadRising.zip)" = 11098745
+          echo '57cca29132e47c0fede538597f4e12e89b6053e61e13c48ff98ea66f97138ac5  DeadRising.zip' | sha256sum --check -
+          unzip -tq DeadRising.zip
+          test "$(unzip -Z1 DeadRising.zip | wc -l)" = 5
+          sha256sum --check SHA256SUMS.txt
+      - name: Verify the draft files and publish only this version
+        working-directory: xbox360/dead-rising
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: slimshadykor-cmd/korean-patches
+        run: |
+          set -euo pipefail
+          tag=dead-rising-v1.0
+          gh release create "$tag" 'DeadRising.zip#데드라이징 한글패치.zip' SHA256SUMS.txt --title '데드라이징 한글패치 1.0' --notes-file RELEASE.md --target "$GITHUB_SHA" --draft
+          gh release download "$tag" --dir "$RUNNER_TEMP/dr-asset" --pattern 'DeadRising.zip'
+          cmp DeadRising.zip "$RUNNER_TEMP/dr-asset/DeadRising.zip"
+          gh release edit "$tag" --draft=false
+      - name: Recheck the public file without signing in
+        working-directory: xbox360/dead-rising
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --proto-redir '=https' --retry 4 --retry-delay 3 --retry-all-errors -fsSL 'https://github.com/slimshadykor-cmd/korean-patches/releases/download/dead-rising-v1.0/DeadRising.zip' -o "$RUNNER_TEMP/dr-public.zip"
+          cmp DeadRising.zip "$RUNNER_TEMP/dr-public.zip"
+          sha256sum "$RUNNER_TEMP/dr-public.zip"
