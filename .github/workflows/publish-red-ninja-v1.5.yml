@@ -22,74 +22,129 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: xbox/red-ninja
-      - name: Restore and verify this release without adding the ZIP to Git history
+      - name: Validate package and replace the v1.5 downloads with a rollback window
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: slimshadykor-cmd/korean-patches
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import base64, hashlib, json, pathlib, re, subprocess, time, zipfile
-          here = pathlib.Path.cwd()
-          parts = (here/'parts.txt').read_text(encoding='ascii').splitlines()
-          if len(parts) != 39 or any(not re.fullmatch(r'[0-9a-f]{40}', oid) for oid in parts):
-              raise ValueError("unexpected manifest")
-          with (here/'RedNinja.zip').open('xb') as out:
-              for i, oid in enumerate(parts):
-                  for attempt in range(4):
-                      try:
-                          response = subprocess.check_output(['gh', 'api', 'repos/slimshadykor-cmd/korean-patches/git/blobs/' + oid])
-                          entry = json.loads(response)
-                          block = base64.b64decode(''.join(entry['content'].split()), validate=True)
-                          break
-                      except (ValueError, KeyError, subprocess.CalledProcessError):
-                          if attempt == 3:
-                              raise
-                          time.sleep(2**attempt)
-                  if len(block) != min(10500000,408081956-i*10500000):
-                      raise ValueError("wrong length for part " + str(i))
-                  if hashlib.sha1(b'blob ' + str(len(block)).encode() + b'\0' + block).hexdigest() != oid:
-                      raise ValueError("incorrect part " + str(i))
+          import base64, hashlib, json, os, pathlib, shutil, subprocess, zipfile, zlib
+          from pathlib import Path
+          repo = 'repos/slimshadykor-cmd/korean-patches'
+          tag = 'red-ninja-v1.5'
+          endpoint = repo + '/releases/506560380'
+          orig = {'RedNinja.zip': (984194726, '16f8e0a86efa503f0cfccf1eee27ca126788b5c04d0c42aeb829109b982e46b2'),
+                  'SHA256SUMS.txt': (984194725, 'a3f592dc23ad5af45378b5d4d6bca92d5cb83ccd79f988e30778dbb125a827cc')}
+          expected = {'RedNinja.zip': '80c1cf15066644659f246ef98bd68fdcdc4ebc5a2075219dd613d60c5557f2cf', 'SHA256SUMS.txt': '221a6c1fdfd3f14766b35d1c3b6d5a1510a93361d46fee7aee0ad1b7415c9779'}
+          labels = {'RedNinja.zip': '레드닌자 한글패치.zip', 'SHA256SUMS.txt': ''}
+          previous = {n: 'prev-16f8e0a8-' + n for n in orig}
+          stage = {n: 'new-80c1cf15-' + n for n in orig}
+          tmp = Path(os.environ['RUNNER_TEMP'])
+          def gh(*args):
+              return subprocess.check_output(['gh', *args])
+          def api(path, *args):
+              return json.loads(gh('api', path, *args))
+          def check(ok, why):
+              if not ok:
+                  raise RuntimeError(why)
+          def assets():
+              r = api(endpoint)
+              check(r['tag_name']==tag and not r['draft'] and not r.get('immutable'), 'release changed')
+              return {a['name']:a for a in r['assets']}
+          def verify(a, sha, aid=None):
+              check(a['state']=='uploaded' and a.get('digest')=='sha256:'+sha and (aid is None or a['id']==aid), 'asset changed: '+a['name'])
+          def digest(p):
+              with p.open('rb') as f:
+                  return hashlib.file_digest(f,'sha256').hexdigest()
+          def fetch(asset,dst):
+              gh('release','download',tag,'-p',asset,'-D',str(dst))
+              return digest(dst/asset)
+          def asset(aid):
+              return repo+'/releases/assets/'+str(aid)
+          def rename(aid,old,new,sha,label=None):
+              cur=api(asset(aid))
+              verify(cur,sha,aid)
+              check(cur['name']==old,'unexpected asset name')
+              fields=['-f','name='+new]
+              if label is not None:
+                  fields+=['-f','label='+label]
+              r=api(asset(aid),'-X','PATCH',*fields)
+              check(r['name']==new,'rename failed')
+              verify(r,sha,aid)
+          a=assets()
+          check(set(a)==set(orig),'release was edited')
+          for n,(aid,sha) in orig.items():
+              verify(a[n],sha,aid)
+              check(fetch(n,tmp/'baseline')==sha, 'old download: '+n)
+          print('Original downloads verified', flush=True)
+          oid=Path('parts.txt').read_text().strip()
+          check(oid=='d86090f6e0154e528145ad255cd3b3af8b363cb3','patch delta id')
+          entry=api(repo+'/git/blobs/'+oid)
+          data=base64.b64decode(''.join(entry['content'].split()),validate=True)
+          check(hashlib.sha256(data).hexdigest()=='0296ee09768a115bb98e4a8fb03169e5a1b6cdc764e8c51f0a3ad62a160cb161','delta digest')
+          lo,hi,first,last=json.loads(data)
+          check((lo,hi)==(8192,408027825),'span')
+          def decode(s):
+              return zlib.decompress(base64.b64decode(s,validate=True))
+          p=Path('RedNinja.zip')
+          with (tmp/'baseline'/p).open('rb') as src, p.open('xb') as out:
+              out.write(decode(first))
+              src.seek(lo)
+              count=hi-lo
+              while count:
+                  block=src.read(min(count,8*1024*1024))
+                  check(len(block)>0,'early EOF')
                   out.write(block)
-                  if (i+1)%5==0 or i==len(parts)-1:
-                      print("Verified parts:", i+1, flush=True)
-          def digest(f):
-              d = hashlib.sha256()
-              for chunk in iter(lambda:f.read(1048576),b''):
-                  d.update(chunk)
-              return d.hexdigest()
-          p = here/'RedNinja.zip'
-          with p.open('rb') as f:
-              if p.stat().st_size != 408081956 or digest(f) != '16f8e0a86efa503f0cfccf1eee27ca126788b5c04d0c42aeb829109b982e46b2':
-                  raise ValueError("ZIP mismatch")
-          expected = {'레드닌자 한글패치.exe': 'e7040f5a7c0003bc72f99ef851152efe7edad1b144e849997aada9d668b68f2a', '사용법.txt': 'f1a813c74f8e6e3b84daab81a593a8cc65ecbcc691d6bb70598af28fc1bdec96'}
+                  count-=len(block)
+              out.write(decode(last))
+          check(p.stat().st_size==408076385,'archive length')
+          for n,sha in expected.items():
+              check(digest(Path(n))==sha,'hash: '+n)
           with zipfile.ZipFile(p) as z:
-              if z.namelist() != list(expected):
-                  raise ValueError("ZIP members")
-              for name, sha in expected.items():
-                  with z.open(name) as f:
-                      if digest(f) != sha:
-                          raise ValueError("package contents")
-          print('Verified ZIP, Windows patcher and instructions')
+              members={'레드닌자 한글패치.exe':'75b58fb91dd8ccf5b6a46b16908fe5d878e56b32c5f783604b2fc0bd7987265b','사용법.txt':'01ff6f80cc85b09c167724790a5e1be3e45c807f1619d6512f8b4da43079bec2'}
+              check(z.namelist()==list(members),'package contents')
+              for n,sha in members.items():
+                  with z.open(n) as f:
+                      check(hashlib.file_digest(f,'sha256').hexdigest()==sha,'member: '+n)
+          print('ZIP, patcher, instructions and checksums verified',flush=True)
+          for n in orig:
+              os.link(n,stage[n])
+          gh('release','upload',tag,*stage.values())
+          a=assets()
+          check(set(a)==set(orig)|set(stage.values()),'concurrent edit')
+          new={}
+          for n,(aid,sha) in orig.items():
+              verify(a[n],sha,aid)
+              s=a[stage[n]]
+              verify(s,expected[n])
+              new[n]=s['id']
+              check(fetch(stage[n],tmp/'staged')==expected[n],'staged download')
+          print('Verified staged downloads, switching names',flush=True)
+          try:
+              for n,(aid,sha) in orig.items():
+                  rename(aid,n,previous[n],sha,previous[n])
+                  rename(new[n],stage[n],n,expected[n],labels[n])
+              a=assets()
+              for n,sha in expected.items():
+                  verify(a[n],sha,new[n])
+                  check(fetch(n,tmp/'verify')==sha,'replacement download: '+n)
+          except Exception:
+              for n,(aid,sha) in reversed(list(orig.items())):
+                  if api(asset(new[n]))['name']==n:
+                      rename(new[n],n,stage[n],expected[n])
+                  if api(asset(aid))['name']==previous[n]:
+                      rename(aid,previous[n],n,sha,labels[n])
+              raise
+          gh('release','edit',tag,'--notes-file','RELEASE.md')
+          for n,(aid,sha) in orig.items():
+              a=assets()
+              verify(a[n],expected[n],new[n])
+              verify(a[previous[n]],sha,aid)
+              gh('api','-X','DELETE',asset(aid))
+          a=assets()
+          check(set(a)==set(orig),'unexpected assets')
+          for n,sha in expected.items():
+              verify(a[n],sha,new[n])
+              print(n,sha,flush=True)
           PY
-          sha256sum --check SHA256SUMS.txt
-      - name: Upload to draft, compare both assets and publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: slimshadykor-cmd/korean-patches
-        run: |
-          set -euo pipefail
-          tag=red-ninja-v1.5
-          gh release create "$tag" 'RedNinja.zip#레드닌자 한글패치.zip' SHA256SUMS.txt --title '레드닌자 한글패치 v1.5' --notes-file RELEASE.md --target "$GITHUB_SHA" --draft
-          gh release download "$tag" --dir "$RUNNER_TEMP/verify" --pattern 'RedNinja.zip' --pattern 'SHA256SUMS.txt'
-          cmp RedNinja.zip "$RUNNER_TEMP/verify/RedNinja.zip"
-          cmp SHA256SUMS.txt "$RUNNER_TEMP/verify/SHA256SUMS.txt"
-          gh release edit "$tag" --draft=false
-      - name: Verify both public downloads without authentication
-        run: |
-          set -euo pipefail
-          for file in RedNinja.zip SHA256SUMS.txt; do
-            curl --proto '=https' --proto-redir '=https' --retry 5 --retry-delay 4 --retry-all-errors --fail --silent --show-error --location "https://github.com/slimshadykor-cmd/korean-patches/releases/download/red-ninja-v1.5/$file" -o "$RUNNER_TEMP/public-$file"
-            cmp "$file" "$RUNNER_TEMP/public-$file"
-            sha256sum "$RUNNER_TEMP/public-$file"
-          done
